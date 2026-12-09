@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadConfig, validateConfig, projectRoot, ConfigError } from '../server/config.mjs';
+import { loadConfig, validateConfig, projectRoot, ConfigError, PLACEHOLDER_VM_ID } from '../server/config.mjs';
 
 function fixtureRoot(local) {
   const root = mkdtempSync(join(tmpdir(), 'ranger-config-'));
@@ -46,4 +46,24 @@ test('missing dependencies are warnings with the path, not silent', () => {
   assert.ok(warnings.some(w => /Edge not found/.test(w)));
   assert.ok(warnings.some(w => /VBoxManage not found/.test(w)));
   assert.ok(warnings.some(w => /Unresolved placeholder.*ProgramFiles/.test(w)));
+});
+test('a value with an unresolved placeholder becomes empty as a whole, never a half-expanded path', () => {
+  const c = loadConfig({ env: { ProgramFiles: 'P:\\Programs' }, root: fixtureRoot() });
+  // Before: "\\Programs\\Ollama\\ollama.exe", which resolves against the current drive.
+  assert.equal(c.ollama.executable, '');
+  assert.equal(c.nsiFabric.python, '');
+  assert.deepEqual(c.edge, ['P:\\Programs\\Microsoft\\Edge\\Application\\msedge.exe']);
+  assert.equal(c.virtualbox.vboxmanage, 'P:\\Programs\\Oracle\\VirtualBox\\VBoxManage.exe');
+  const probed = [];
+  const { warnings } = validateConfig(c, { exists: p => { probed.push(p); return false; } });
+  assert.ok(probed.every(p => p === '' || p.startsWith('P:')), probed.join(', '));
+  assert.ok(warnings.some(w => w === 'Ollama executable not found'));
+  assert.ok(warnings.some(w => /Unresolved placeholder: config.ollama.executable uses \$\{LOCALAPPDATA\}/.test(w)));
+});
+test('the published placeholder VM id loads but is reported until the VM is enrolled', () => {
+  const c = loadConfig({ env, root: fixtureRoot() });
+  assert.equal(c.vm.id, PLACEHOLDER_VM_ID);
+  assert.ok(validateConfig(c, { exists: () => true }).warnings.some(w => /vm\.id is the published placeholder/.test(w)));
+  const enrolled = loadConfig({ env, root: fixtureRoot({ vm: { id: '12345678-1234-1234-1234-123456789abc' } }) });
+  assert.deepEqual(validateConfig(enrolled, { exists: () => true }).warnings, []);
 });
