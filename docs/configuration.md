@@ -7,8 +7,9 @@ Precedence, lowest to highest:
 3. Environment: `RANGER_PORT` (or legacy `QWEN_WORKBENCH_PORT`) overrides `server.port`
 
 Objects merge deeply; arrays replace. `${NAME}` expands from the environment
-(`${LOCALAPPDATA}`, `${ProgramFiles}`, `${ProgramFiles(x86)}`, ...). Unresolved placeholders
-become empty strings and are reported as warnings.
+(`${LOCALAPPDATA}`, `${ProgramFiles}`, `${ProgramFiles(x86)}`, ...). A value that contains any
+unresolved placeholder becomes an empty string as a whole (never a half-expanded path such as
+`\Programs\Ollama\ollama.exe`) and is reported as a warning.
 
 Check with `npm run check-config`.
 
@@ -22,6 +23,9 @@ Structural problems are **errors**. Server and launcher refuse to start:
 - all timeouts and limits must be positive integers; `lease.heartbeatMs` > 10 s window ping
 - `nsiFabric.healthEntry` must be `module:function`
 - `capabilities.enabled` must be a string array
+
+The published `vm.id` is the placeholder `00000000-0000-0000-0000-000000000000`. It loads, and
+`npm run check-config` warns until `config/local.json` sets the enrolled VM's UUID.
 
 Missing executables are **warnings**. The launcher still refuses to run without Edge. Ollama,
 VirtualBox and NSI-Fabric degrade to "unavailable" in the dashboard.
@@ -42,7 +46,7 @@ VirtualBox and NSI-Fabric degrade to "unavailable" in the dashboard.
 | `browser.edgeCandidates` | x86 then x64 Edge paths | launcher (first existing path) |
 | `virtualbox.vboxmanage`, `.manager` | under `${ProgramFiles}\Oracle\VirtualBox` | VM modules |
 | `virtualbox.*TimeoutMs` | 3500 / 3200 / 180000 / 2200 / 5000 | status, list, start, screenshot, ACPI |
-| `vm.id`, `vm.name` | `bb1c1b75-…`, `Kali-zSecurity` | enrolled VM |
+| `vm.id`, `vm.name` | placeholder UUID (set in `local.json`), `Kali-zSecurity` | enrolled VM |
 | `vm.reserveMiB` | 1536 | free RAM kept for Windows on top of the VM allocation |
 | `vm.maxScreenshotBytes` | 12 MiB | preview size cap |
 | `vm.shutdownPolls`, `vm.shutdownPollMs` | 20, 2000 | clean-shutdown confirmation window (40 s) |

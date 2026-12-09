@@ -27,6 +27,7 @@ launcher started and nothing else.
 | `contracts/` | JSON Schema meta-contract, invocation/response schemas, one contract per capability |
 | `adapters/python/` | `ranger_stdio.py`, the stdlib-only runner for protocol `ranger.stdio/1` |
 | `test/` | `node --test` suite; `test/fixtures/` holds test-only code |
+| `bench/` | Reproducible live-local benchmarks (no model or VM needed) |
 | `docs/` | Decisions, configuration, capabilities, protocol, testing, recovery, Phase 2 start |
 
 ## Commands

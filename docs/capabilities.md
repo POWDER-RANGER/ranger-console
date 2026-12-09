@@ -67,7 +67,7 @@ Phase 1 exposes **no generic invoke endpoint**. Existing routes call fixed capab
 Before any scope check, requests must target `127.0.0.1:<port>` and carry no foreign `Origin`.
 Unknown scopes are denied.
 
-## Current registry (Phase 1)
+## Current registry
 
 | Id | State | Scope | Evidence class for Verified |
 |---|---|---|---|
@@ -80,9 +80,15 @@ Unknown scopes are denied.
 | model.list / model.show / model.chat | Operational | public.read / model.invoke | operator-observed |
 | workbench.skill.read | Operational | browser.local | operator-observed |
 | source.list / source.read / source.search | Operational | browser.local | operator-observed |
+| model.running (`GET /api/ps`) | **Tested** | public.read | not yet: needs operator-observed evidence on the MSI, operator approval, then adding to `capabilities.enabled` |
 
 "operator-observed" here means the operator required the capability preserved as functional
 (Phase 1 authorization §4). It does not mean an automated real-target test exists.
+
+`model.running` (added 2026-12-09) is wired to `GET /api/ps` but the registry refuses it with
+`not_operational` until it is promoted. To promote it: observe `/api/ps` working on the MSI and
+add a `Verified` entry with `operator-observed` evidence, add an `Operational` entry with
+`operator-approval` and `approvedBy`, then add `model.running` to `capabilities.enabled`.
 
 ## Supported JSON Schema subset
 

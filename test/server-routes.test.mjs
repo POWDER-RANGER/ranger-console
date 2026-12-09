@@ -30,13 +30,20 @@ test('route table enforces authentication, scope, method and body rules', async 
     assert.equal((await get('/health')).status, 200);
     assert.equal((await get('/')).status, 200);
     assert.match(await (await get('/app.js')).text(), /uiConfigReady/);
+    assert.match(await (await get('/model-routing.js')).text(), /export function chooseInstalledModel/);
     assert.equal((await get('/server.mjs')).status, 404);
     assert.equal((await get('/../config/default.json')).status, 404);
     assert.equal((await get('/health', { Origin: 'http://evil.example' })).status, 403);
 
     const caps = await (await get('/api/capabilities')).json();
-    assert.equal(caps.capabilities.length, 13);
-    assert.ok(caps.capabilities.every(c => c.state === 'Operational' && c.enabled));
+    assert.equal(caps.capabilities.length, 14);
+    assert.ok(caps.capabilities.filter(c => c.id !== 'model.running').every(c => c.state === 'Operational' && c.enabled));
+    const running = caps.capabilities.find(c => c.id === 'model.running');
+    assert.deepEqual({ state: running?.state, enabled: running?.enabled }, { state: 'Tested', enabled: false });
+    const ps = await get('/api/ps');
+    assert.equal(ps.status, 403);
+    assert.equal((await ps.json()).code, 'not_operational');
+    assert.equal((await post('/api/ps')).status, 405);
     const ui = await (await get('/api/ui-config')).json();
     assert.equal(typeof ui.models.default, 'string');
     assert.equal(Object.hasOwn(ui, 'vm'), false);

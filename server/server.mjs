@@ -38,6 +38,7 @@ const files = new Map([
   ['/lifecycle.js', ['lifecycle.js', 'text/javascript; charset=utf-8']],
   ['/engine.js', ['engine.js', 'text/javascript; charset=utf-8']],
   ['/workbench-tools.js', ['workbench-tools.js', 'text/javascript; charset=utf-8']],
+  ['/model-routing.js', ['model-routing.js', 'text/javascript; charset=utf-8']],
   ['/ranger-avatar.png', ['ranger-avatar.png', 'image/png']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
 ]);
@@ -47,6 +48,8 @@ function reply(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+// Returns the parsed body and the exact bytes received, so /api/chat can forward the original
+// bytes instead of re-serializing a body that may carry ~14 MiB of base64 images.
 async function readRequest(req) {
   const limit = config.server.maxRequestBytes;
   const chunks = [];
@@ -59,8 +62,9 @@ async function readRequest(req) {
     }
     chunks.push(chunk);
   }
+  const raw = Buffer.concat(chunks);
   try {
-    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return { body: JSON.parse(raw.toString('utf8')), raw };
   } catch {
     throw Object.assign(new Error('Invalid JSON request.'), { status: 400 });
   }
@@ -112,6 +116,7 @@ const routes = new Map([
       res.writeHead(204); return res.end();
     } } }]),
   ['/api/tags', { GET: { scope: 'public.read', proxy: 'model.list' } }],
+  ['/api/ps', { methodError: 'Read-only endpoint.', GET: { scope: 'public.read', proxy: 'model.running' } }],
   ['/api/show', { POST: { scope: 'model.invoke', denied: 'Model requests must come from this Workbench.', proxy: 'model.show' } }],
   ['/api/chat', { POST: { scope: 'model.invoke', denied: 'Model requests must come from this Workbench.', proxy: 'model.chat' } }],
 ]);
@@ -125,10 +130,10 @@ async function proxy(req, res, path, id, principal) {
     const options = { method: req.method, signal: connection.signal };
     if (req.method === 'POST') {
       if (!isJsonRequest(req)) return reply(res, 403, { error: 'Model requests must come from this Workbench.' });
-      const body = await readRequest(req);
+      const { body, raw } = await readRequest(req);
       if (!body || typeof body !== 'object' || !registry.checkInput(id, body).valid) return reply(res, 400, { error: 'Select an installed model.' });
       options.headers = { 'Content-Type': 'application/json' };
-      options.body = JSON.stringify(path === '/api/show' ? { model: body.model } : body);
+      options.body = path === '/api/show' ? JSON.stringify({ model: body.model }) : raw;
     }
     if (path !== '/api/chat') options.signal = AbortSignal.any([connection.signal, AbortSignal.timeout(config.server.proxyTimeoutMs)]);
     const upstream = await fetch(ollama + path, options);

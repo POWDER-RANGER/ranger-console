@@ -24,13 +24,18 @@ function readJson(path, required) {
   try { return JSON.parse(readFileSync(path, 'utf8').replace(/^﻿/, '')); }
   catch (error) { throw new ConfigError(`Configuration file is not valid JSON: ${path} (${error.message})`); }
 }
+// A string with any unresolved placeholder becomes '' as a whole. Substituting '' for just the
+// placeholder would leave a root-relative path such as "\Programs\Ollama\ollama.exe", which
+// existsSync resolves against the current drive and could match an unintended file.
 function expand(value, env, unresolved, path) {
   if (typeof value === 'string') {
-    return value.replace(/\$\{([A-Za-z0-9_()]+)\}/g, (_, name) => {
+    let missing = false;
+    const out = value.replace(/\$\{([A-Za-z0-9_()]+)\}/g, (_, name) => {
       const v = env[name];
-      if (typeof v !== 'string' || !v) { unresolved.push(`${path} uses \${${name}}`); return ''; }
+      if (typeof v !== 'string' || !v) { unresolved.push(`${path} uses \${${name}}`); missing = true; return ''; }
       return v;
     });
+    return missing ? '' : out;
   }
   if (Array.isArray(value)) return value.map((x, i) => expand(x, env, unresolved, `${path}[${i}]`));
   if (isObject(value)) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, expand(v, env, unresolved, `${path}.${k}`)]));
@@ -58,6 +63,7 @@ export function loadConfig({ env = process.env, root = projectRoot } = {}) {
 
 const posInt = (v, min = 1, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(v) && v >= min && v <= max;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+export const PLACEHOLDER_VM_ID = '00000000-0000-0000-0000-000000000000';
 
 // Structural errors are fatal. Missing optional dependencies are warnings; the launcher
 // decides which ones it needs (Edge) and the dashboard reports the rest as unavailable.
@@ -95,6 +101,7 @@ export function validateConfig(c, { checkFiles = true, exists = existsSync } = {
     file(c.nsiFabric.python, 'NSI-Fabric Python interpreter');
     file(c.nsiFabric.moduleDir, 'NSI-Fabric module directory');
     for (const note of c.unresolved || []) warnings.push(`Unresolved placeholder: ${note}`);
+    if (c.vm.id === PLACEHOLDER_VM_ID) warnings.push(`vm.id is the published placeholder; set the enrolled VM's UUID in config/local.json (VM controls report it unavailable until then).`);
   }
   return { errors, warnings };
 }
