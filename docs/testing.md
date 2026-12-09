@@ -28,6 +28,7 @@ VirtualBox, Edge or NSI-Fabric behaviour.
 | `auth.test.mjs` | principals, loopback/origin checks, scope matrix, body shape | fixture |
 | `config.test.mjs` | precedence, placeholder expansion, refusal of unsafe config, warnings | fixture |
 | `registry.test.mjs` | 13 contracts vs meta-schema, lifecycle rules, gating, timeouts, PNG output, model-tool drift | fixture |
+| `contract-consistency.test.mjs` | contracts vs server: builtin handlers bound (none orphaned), route capability exists/enabled with the same scope, proxy paths, browser modules served, registry error codes in `response.schema.json` | fixture (reads source as text) |
 | `model-routing.test.mjs` | model selection order, case handling, non-chat filter, fallback/config drift, served-module allowlist | fixture |
 | `source-tools.test.mjs`, `workbench-auto-tools.test.mjs` | attached-source tools, Workbench tools, tool-call loop against a fake model | fixture |
 | `kali-status.test.mjs` | VM state parsing, guest readiness | fixture; one MSI-only probe |
@@ -49,6 +50,7 @@ The route test never sends a valid lease to an endpoint that changes VM state.
 | 2026-12-08 | MSI (Windows) | pre-Phase 1 baseline | 25/25 pass | documented in the capability contracts' lifecycle evidence; not re-run here |
 | 2026-12-09 | Linux cloud container, Node 22.23.5, Python 3.13 | `f5ca198` (imported snapshot) | 59 tests: 57 pass, 2 skip (MSI-only), 0 fail; `ranger-browser` printed its Edge `SKIP` | `npm test`, run directly |
 | 2026-12-09 | same | branch `claude/project-thread-hds7fx` | 70 tests: 68 pass, 2 skip (MSI-only), 0 fail | `npm test`, run directly |
+| 2026-12-09 (second run) | same | branch `claude/project-thread-hds7fx` | 76 tests: 74 pass, 2 skip (MSI-only), 0 fail | `npm test`, run directly |
 
 The full Phase 1 suite has not yet been recorded on the MSI after the snapshot import. Until it
 is, MSI-only behaviour on this tree is **unverified**.

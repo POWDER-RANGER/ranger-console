@@ -24,6 +24,14 @@ After the changes: `npm test` 70 tests, 68 pass, 2 skip (MSI-only), 0 fail.
 
 **Unverified:** nothing in this run touched the MSI. Edge browser regression, real VirtualBox status, NSI-Fabric health and the full suite on Windows have not been run on this tree. The model-picker change has not been seen in a real Workbench window.
 
+### 2026-12-09, second run (same branch, same host)
+
+| Change | State | Evidence |
+|---|---|---|
+| `test/contract-consistency.test.mjs`: every builtin contract handler is bound in `server.mjs` and no handler is orphaned; every route's capability exists, is enabled by default and has the same scope as its route; `ollama-proxy` upstream paths match their routes; browser adapters name a served module; every registry error code is in `response.schema.json`; both envelopes compile | implemented, tested (fixture) | 6 tests pass; mutation checks (route scope changed, handler unbound) each make it fail, then restored |
+
+No inconsistencies found in the current contracts. `npm test`: 76 tests, 74 pass, 2 skip (MSI-only), 0 fail.
+
 ## Blocked / needs the owner
 
 - MSI validation of this branch (`npm test` on the MSI; `ranger-browser.test.mjs` needs Edge).
