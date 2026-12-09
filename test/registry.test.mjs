@@ -16,10 +16,27 @@ const status = { name: 'Kali-zSecurity', platform: 'VirtualBox', state: 'powerof
 const registry = (over = {}) => createRegistry({ contracts, enabled: contracts.map(c => c.id), authorize: allow,
   handlers: { 'vm.status': async () => status, 'vm.start': async () => ({ ok: true, pending: true }), 'host.health': async () => ({ state: 'unavailable' }) }, ...over });
 
-test('all 13 contracts load, validate against the meta-schema and have legal lifecycle histories', () => {
-  assert.equal(contracts.length, 13);
+test('all 14 contracts load, validate against the meta-schema and have legal lifecycle histories', () => {
+  assert.equal(contracts.length, 14);
   for (const c of contracts) assert.equal(checkHistory(c), null);
-  assert.deepEqual(contracts.map(c => c.id).sort(), [...getConfig().capabilities.enabled].sort());
+  // The allowlist holds exactly the Operational capabilities; anything newer waits for approval.
+  assert.deepEqual(contracts.filter(c => c.lifecycle.state === 'Operational').map(c => c.id).sort(), [...getConfig().capabilities.enabled].sort());
+});
+test('model.running is gated until operator evidence and approval, then passes the gate', () => {
+  const c = contracts.find(x => x.id === 'model.running');
+  assert.equal(c.lifecycle.state, 'Tested');
+  assert.equal(getConfig().capabilities.enabled.includes('model.running'), false);
+  assert.equal(registry().gate('model.running', local).code, 'not_operational');
+  const promoted = structuredClone(c);
+  promoted.lifecycle.history.push(
+    { state: 'Verified', at: '2026-12-09', evidence: { method: 'operator-observed', summary: 'fixture only, not real evidence' } },
+    { state: 'Operational', at: '2026-12-09', evidence: { method: 'operator-approval', summary: 'fixture only', approvedBy: 'fixture' } });
+  promoted.lifecycle.state = 'Operational';
+  const r = registry({ contracts: [promoted] });
+  assert.equal(r.gate('model.running', local).allowed, true);
+  assert.equal(registry({ contracts: [promoted], enabled: [] }).gate('model.running', local).code, 'not_enabled');
+  assert.equal(r.checkInput('model.running', {}).valid, true);
+  assert.equal(r.checkInput('model.running', { model: 'x' }).valid, false);
 });
 test('lifecycle rules: entry, forward steps, evidence classes, demotion and terminal deprecation', () => {
   const ev = method => ({ method, summary: 'fixture evidence' });

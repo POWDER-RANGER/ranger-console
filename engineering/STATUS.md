@@ -32,6 +32,17 @@ After the changes: `npm test` 70 tests, 68 pass, 2 skip (MSI-only), 0 fail.
 
 No inconsistencies found in the current contracts. `npm test`: 76 tests, 74 pass, 2 skip (MSI-only), 0 fail.
 
+### 2026-12-09, third run (same branch, same host)
+
+| Change | State | Evidence |
+|---|---|---|
+| `.github/workflows/test.yml`: `npm test` + `npm run check-config` on Ubuntu, Node 22 and 24 | implemented; first CI result recorded in PR #1 | owner said to continue after being asked about the workflow |
+| New capability `model.running` (`GET /api/ps`, read-only, `public.read`): which Ollama models are loaded in memory. Lifecycle `Tested`, not in `capabilities.enabled`, so the route refuses with `not_operational` | implemented, tested (fixture + live-local) | `test/registry.test.mjs`, `test/server-routes.test.mjs`, `test/model-proxy.test.mjs` |
+
+`npm test`: 77 tests, 75 pass, 2 skip (MSI-only), 0 fail.
+
+To make `model.running` usable: observe `/api/ps` on the MSI (Verified, operator-observed), approve it (Operational, operator-approval), add it to `capabilities.enabled`. Steps in docs/capabilities.md.
+
 ## Blocked / needs the owner
 
 - MSI validation of this branch (`npm test` on the MSI; `ranger-browser.test.mjs` needs Edge).

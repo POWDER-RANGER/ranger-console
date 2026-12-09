@@ -42,13 +42,13 @@ test('every builtin contract is bound to a server handler, and no handler is orp
   for (const h of bound) assert.ok(wanted.includes(h), `server handler ${h} has no contract`);
 });
 
-test('every route capability exists, is enabled by default, and carries the same scope as its route', () => {
+test('every route capability exists, is enabled by default once Operational, and carries the same scope as its route', () => {
   const enabled = new Set(defaults.capabilities.enabled);
   const reached = new Set();
   for (const route of routes().filter(r => r.capability)) {
     const c = contracts.get(route.capability);
     assert.ok(c, `${route.path} names unknown capability ${route.capability}`);
-    assert.ok(enabled.has(c.id), `${c.id} is not in config.capabilities.enabled`);
+    if (c.lifecycle.state === 'Operational') assert.ok(enabled.has(c.id), `${c.id} is Operational but not in config.capabilities.enabled`);
     assert.deepEqual(route.scopes, [c.scope], `${route.path} scope differs from ${c.id} contract scope`);
     if (c.adapter.type === 'ollama-proxy') assert.equal(route.path, c.adapter.upstreamPath, `${c.id} upstreamPath`);
     reached.add(c.id);

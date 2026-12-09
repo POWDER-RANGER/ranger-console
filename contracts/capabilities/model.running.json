@@ -1,0 +1,86 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "model.running",
+  "version": "0.1.0",
+  "description": "List the local Ollama models currently loaded in memory, with size, VRAM use and unload time, through the loopback model gateway. Does not load or unload a model.",
+  "category": "model",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Ollama /api/ps response, streamed through unchanged."
+  },
+  "adapter": {
+    "type": "ollama-proxy",
+    "upstreamPath": "/api/ps"
+  },
+  "scope": "public.read",
+  "resources": {
+    "exclusive": "none",
+    "notes": "Read-only; answers from Ollama's in-memory state without touching model files."
+  },
+  "timeoutMs": 8000,
+  "cancellation": "abort-signal",
+  "dataHandling": {
+    "classification": "operational",
+    "egress": "loopback",
+    "retention": "none"
+  },
+  "lifecycle": {
+    "state": "Tested",
+    "history": [
+      {
+        "state": "Proposed",
+        "at": "2026-12-09",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Proposed to show whether a model is already loaded (warm) before a task, for Ollama routing and responsiveness.",
+          "ref": "engineering/BACKLOG.md (Ollama routing and responsiveness)"
+        }
+      },
+      {
+        "state": "Specified",
+        "at": "2026-12-09",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Contract written: read-only ollama-proxy GET /api/ps, public.read, same shape as model.list.",
+          "ref": "contracts/capabilities/model.running.json"
+        }
+      },
+      {
+        "state": "Implemented",
+        "at": "2026-12-09",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Route GET /api/ps added to the server route table through the existing gated proxy.",
+          "ref": "server/server.mjs"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-09",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "Linux run: the route refuses with not_operational and never reaches Ollama (live-local); a copy promoted with fixture evidence passes the registry gate (fixture); forwarding is the proxy path model.list uses, tested against a fake Ollama.",
+          "ref": "test/model-proxy.test.mjs, test/registry.test.mjs"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-09",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/model-proxy.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "phase-1",
+    "source": "server/server.mjs (proxy route /api/ps)",
+    "notes": "Added after the Phase 1 snapshot on branch claude/project-thread-hds7fx. Needs operator-observed evidence on the MSI and operator approval before it can run, and must then be added to capabilities.enabled."
+  }
+}

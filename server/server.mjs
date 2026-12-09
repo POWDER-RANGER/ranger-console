@@ -116,6 +116,7 @@ const routes = new Map([
       res.writeHead(204); return res.end();
     } } }]),
   ['/api/tags', { GET: { scope: 'public.read', proxy: 'model.list' } }],
+  ['/api/ps', { methodError: 'Read-only endpoint.', GET: { scope: 'public.read', proxy: 'model.running' } }],
   ['/api/show', { POST: { scope: 'model.invoke', denied: 'Model requests must come from this Workbench.', proxy: 'model.show' } }],
   ['/api/chat', { POST: { scope: 'model.invoke', denied: 'Model requests must come from this Workbench.', proxy: 'model.chat' } }],
 ]);

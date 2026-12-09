@@ -57,6 +57,9 @@ test('model gateway forwards chat bytes unchanged, narrows show, and streams the
     assert.equal(seen.find(s => s.path === '/api/show').body.toString(), '{"model":"fixture:1b"}');
 
     const before = seen.length;
+    const ps = await fetch(base + '/api/ps');
+    assert.equal(ps.status, 403, 'model.running is not Operational yet');
+    assert.equal((await ps.json()).code, 'not_operational');
     for (const bad of ['{"model":""}', '[{"model":"fixture:1b"}]', '"fixture:1b"', '{bad'])
       assert.equal((await fetch(base + '/api/chat', { method: 'POST', headers: page, body: bad })).status, 400, bad);
     assert.equal(seen.length, before, 'refused requests never reach Ollama');
