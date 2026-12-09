@@ -30,6 +30,7 @@ test('route table enforces authentication, scope, method and body rules', async 
     assert.equal((await get('/health')).status, 200);
     assert.equal((await get('/')).status, 200);
     assert.match(await (await get('/app.js')).text(), /uiConfigReady/);
+    assert.match(await (await get('/model-routing.js')).text(), /export function chooseInstalledModel/);
     assert.equal((await get('/server.mjs')).status, 404);
     assert.equal((await get('/../config/default.json')).status, 404);
     assert.equal((await get('/health', { Origin: 'http://evil.example' })).status, 403);

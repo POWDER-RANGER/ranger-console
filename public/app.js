@@ -1,5 +1,6 @@
 import { api, runTask } from './engine.js';
 import {isTaskSubmitKey} from './workbench-tools.js';
+import { fallbackModelSettings, normalizeModelSettings, labelFor as labelForModel, orderModels, chooseInstalledModel } from './model-routing.js';
 
 const $ = (id) => document.getElementById(id);
 const modes = {
@@ -10,28 +11,14 @@ const modes = {
 };
 const historyKey = 'qwen-workbench.runs.v1';
 const modelKey = 'qwen-workbench.model.v1';
-// Model preferences come from the server's config (GET /api/ui-config). These values are
-// only the fallback used when that endpoint is unavailable.
-let fastModel = 'qwen3:4b-instruct-2507-q4_K_M';
-let preferredModels = ['hf.co/hauhaucs/qwen3.5-9b-uncensored-hauhaucs-aggressive:q4_k_m'];
-let modelLabels = {
-  [fastModel]: 'Qwen 4B (Fast, local)',
-  'orca-qwen27b-8k:latest': 'Orca Qwen 27B · 8K',
-  'orca-qwen27b:latest': 'Orca Qwen 27B · 16K',
-  'orca-qwen27b-128k:latest': 'Orca Qwen 27B · 128K',
-};
+// Model preferences come from the server's config (GET /api/ui-config). The routing rules and
+// the fallback used when that endpoint is unavailable live in model-routing.js.
+let modelSettings = fallbackModelSettings;
 const uiConfigReady = fetch('/api/ui-config', { signal: AbortSignal.timeout(3000) })
   .then((r) => (r.ok ? r.json() : null))
-  .then((c) => {
-    const m = c?.models;
-    if (!m || typeof m.default !== 'string' || !Array.isArray(m.preferred) || !m.labels || typeof m.labels !== 'object') return;
-    fastModel = m.default;
-    preferredModels = m.preferred.filter((x) => typeof x === 'string');
-    modelLabels = Object.fromEntries(Object.entries(m.labels).filter(([, v]) => typeof v === 'string'));
-  })
+  .then((c) => { modelSettings = normalizeModelSettings(c?.models) || modelSettings; })
   .catch(() => {});
-const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
-const labelFor = (name) => Object.entries(modelLabels).find(([key]) => sameName(key, name))?.[1];
+const labelFor = (name) => labelForModel(modelSettings, name);
 const toolLabels = { list_sources: 'Listed sources', read_source: 'Read source', search_sources: 'Searched sources', read_workbench_skill:'Selected skill', get_windows_health:'Read Windows health', get_vm_status:'Read VM status', list_local_models:'Listed local models' };
 const textLimit = 2 * 1024 * 1024;
 const imageLimit = 4 * 1024 * 1024;
@@ -186,18 +173,6 @@ async function loadModel() {
 
 
 
-function chooseInstalledModel(installed, remembered, sizes) {
-  if (installed.includes(remembered)) return remembered;
-  const chat = installed.filter(name => !/(?:^|[/:_-])(?:embed(?:ding)?|rerank(?:er)?|whisper|tts|bge|snowflake-arctic-embed)(?:$|[/:_-])/i.test(name));
-  const ranked = [...chat].sort((a, b) =>
-    (sizes.get(a) ?? Infinity) - (sizes.get(b) ?? Infinity) || a.localeCompare(b));
-  for (const wanted of preferredModels) {
-    const match = chat.find((name) => sameName(name, wanted));
-    if (match) return match;
-  }
-  return (chat.includes(fastModel) ? fastModel : '') || ranked[0] || '';
-}
-
 function displayModelName(name) {
   return labelFor(name) || name;
 }
@@ -209,14 +184,11 @@ async function refreshModels() {
     await uiConfigReady;
     const response = await api('/api/tags');
     if (active) return;
-    models = (response.models || []).map((model) => model.name).filter(Boolean).sort((a, b) => {
-      const preferred = Object.keys(modelLabels);
-      return (preferred.includes(a) ? preferred.indexOf(a) : 99) - (preferred.includes(b) ? preferred.indexOf(b) : 99) || a.localeCompare(b);
-    });
+    models = orderModels((response.models || []).map((model) => model.name).filter(Boolean), modelSettings);
     const old = $('model').value;
     const remembered = readLocal(modelKey, '');
     const sizes = new Map((response.models || []).filter((m) => Number.isFinite(m.size) && m.size > 0).map((m) => [m.name, m.size]));
-    const selected = chooseInstalledModel(models, remembered, sizes);
+    const selected = chooseInstalledModel(models, remembered, sizes, modelSettings);
     if ([...$('model').options].map((option) => option.value).join('\n') !== models.join('\n')) {
       $('model').replaceChildren(...models.map((name) => new Option(displayModelName(name), name)));
     }

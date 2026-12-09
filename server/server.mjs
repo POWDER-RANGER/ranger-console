@@ -38,6 +38,7 @@ const files = new Map([
   ['/lifecycle.js', ['lifecycle.js', 'text/javascript; charset=utf-8']],
   ['/engine.js', ['engine.js', 'text/javascript; charset=utf-8']],
   ['/workbench-tools.js', ['workbench-tools.js', 'text/javascript; charset=utf-8']],
+  ['/model-routing.js', ['model-routing.js', 'text/javascript; charset=utf-8']],
   ['/ranger-avatar.png', ['ranger-avatar.png', 'image/png']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
 ]);

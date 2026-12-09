@@ -10,7 +10,7 @@ const root=new URL('../public/',import.meta.url),seen=[];
 const edge=[process.env['ProgramFiles(x86)'],process.env.ProgramFiles].filter(Boolean).map(p=>join(p,'Microsoft','Edge','Application','msedge.exe')).find(existsSync);
 if(!edge){console.log('SKIP: Microsoft Edge not installed; browser regression requires the MSI.');process.exit(0);}
 const dir=await mkdtemp(join(tmpdir(),'ranger-console-browser-'));
-const staticFiles=new Set(['/','/engine.js','/app.js','/lifecycle.js','/kali-panel.js','/style.css','/workbench-tools.js','/ranger-avatar.png']);
+const staticFiles=new Set(['/','/engine.js','/app.js','/lifecycle.js','/kali-panel.js','/style.css','/workbench-tools.js','/model-routing.js','/ranger-avatar.png']);
 const server=createServer(async(req,res)=>{
  const path=new URL(req.url,'http://127.0.0.1').pathname;
  function send(data){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));}
