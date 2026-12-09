@@ -1,0 +1,30 @@
+# Runs the portable part of the suite on Linux: fixture and live-local tests.
+# MSI-only tests (real VirtualBox, NSI-Fabric, Edge) report as skipped here; a green run
+# says nothing about them. See docs/testing.md.
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --version && python3 --version
+      - run: npm test
+      - run: npm run check-config
