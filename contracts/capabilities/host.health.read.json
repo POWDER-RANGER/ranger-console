@@ -1,0 +1,182 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "host.health.read",
+  "version": "1.0.0",
+  "description": "Read current CPU, RAM, system-disk and uptime for the local Windows host via the NSI-Fabric health module.",
+  "category": "observation",
+  "modelTool": {
+    "name": "get_windows_health",
+    "description": "Read current CPU, RAM, disk, and uptime for this local Windows host. Use for local resource and performance questions."
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "state"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "state": {
+        "enum": [
+          "ok",
+          "partial",
+          "unavailable"
+        ]
+      },
+      "checkedAt": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "cpuPercent": {
+        "type": [
+          "number",
+          "null"
+        ],
+        "minimum": 0,
+        "maximum": 100
+      },
+      "memory": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "availableGiB": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalGiB": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "usedPercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "disk": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "availableGiB": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "totalGiB": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "usedPercent": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "uptimeSeconds": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "minimum": 0
+      }
+    }
+  },
+  "adapter": {
+    "type": "builtin",
+    "handler": "host.health",
+    "backend": {
+      "type": "python-stdio",
+      "entryConfigKey": "nsiFabric.healthEntry"
+    }
+  },
+  "scope": "public.read",
+  "resources": {
+    "exclusive": "none",
+    "notes": "One Python process per sample; results cached 4 s."
+  },
+  "timeoutMs": 7000,
+  "cancellation": "kill-process",
+  "dataHandling": {
+    "classification": "operational",
+    "egress": "none",
+    "retention": "none",
+    "notes": "Only whitelisted numeric fields leave the sanitizer."
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-real",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/msi-dashboard.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-real",
+          "summary": "Automated test exercised the real MSI dependency and passed.",
+          "ref": "test/msi-dashboard.test.mjs: actual local telemetry"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-real",
+      "result": "pass",
+      "ref": "test/msi-dashboard.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "server/msi-dashboard.mjs"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "model.list",
+  "version": "1.0.0",
+  "description": "List installed local Ollama models through the loopback model gateway. Does not load a model.",
+  "category": "model",
+  "modelTool": {
+    "name": "list_local_models",
+    "description": "Read names and sizes of installed local models for model selection or capacity questions. Does not load any model."
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Ollama /api/tags response, streamed through unchanged."
+  },
+  "adapter": {
+    "type": "ollama-proxy",
+    "upstreamPath": "/api/tags"
+  },
+  "scope": "public.read",
+  "resources": {
+    "exclusive": "none"
+  },
+  "timeoutMs": 8000,
+  "cancellation": "abort-signal",
+  "dataHandling": {
+    "classification": "operational",
+    "egress": "loopback",
+    "retention": "none"
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/ranger-browser.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-observed",
+          "summary": "Operator listed this as currently functional; automated coverage uses fakes only.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/ranger-browser.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "server/server.mjs (proxy)"
+  }
+}

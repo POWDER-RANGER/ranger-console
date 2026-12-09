@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {writeFile,access} from 'node:fs/promises';
+import {makeKaliFrameReader} from '../server/kali-status.mjs';
+let calls=0,last;
+const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(16)]);
+const run=async(exe,args)=>{calls++;last=args[3];assert.equal(args[0],'controlvm');assert.equal(args[2],'screenshotpng');assert.equal(args[4],'0');await writeFile(last,png);};
+const noFrame=makeKaliFrameReader(run,async()=>({state:'poweroff'}),'win32');
+assert.equal(await noFrame(),null);assert.equal(calls,0);
+const read=makeKaliFrameReader(run,async()=>({state:'running'}),'win32');
+assert.deepEqual(await Promise.all([read(),read()]),[png,png]);assert.equal(calls,1);
+await assert.rejects(access(last),{code:'ENOENT'});
+const bad=makeKaliFrameReader(async(exe,args)=>writeFile(args[3],'not a PNG'),async()=>({state:'paused'}),'win32');
+assert.equal(await bad(),null);
+const failed=makeKaliFrameReader(async()=>{throw Error('capture failed');},async()=>({state:'running'}),'win32');
+assert.equal(await failed(),null);
+console.log('Kali display: 5 checks passed');

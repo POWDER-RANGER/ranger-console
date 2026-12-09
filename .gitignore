@@ -1,0 +1,25 @@
+# Machine-specific overrides and secrets
+config/local.json
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+secrets/
+
+# Runtime state, evidence and logs
+runtime/
+evidence/
+*.log
+*.jsonl
+
+# Dependencies and tool output
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+coverage/
+
+# Historical backups live in ..\ranger-console-baseline, never in the tree
+*.bak
+*.lnk

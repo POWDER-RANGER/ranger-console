@@ -1,0 +1,77 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 43127,
+    "maxRequestBytes": 14680064,
+    "proxyTimeoutMs": 8000
+  },
+  "ollama": {
+    "url": "http://127.0.0.1:11434",
+    "executable": "${LOCALAPPDATA}\\Programs\\Ollama\\ollama.exe",
+    "startupTimeoutMs": 20000
+  },
+  "models": {
+    "default": "qwen3:4b-instruct-2507-q4_K_M",
+    "preferred": ["hf.co/hauhaucs/qwen3.5-9b-uncensored-hauhaucs-aggressive:q4_k_m"],
+    "labels": {
+      "qwen3:4b-instruct-2507-q4_K_M": "Qwen 4B (Fast, local)",
+      "orca-qwen27b-8k:latest": "Orca Qwen 27B · 8K",
+      "orca-qwen27b:latest": "Orca Qwen 27B · 16K",
+      "orca-qwen27b-128k:latest": "Orca Qwen 27B · 128K",
+      "hf.co/hauhaucs/qwen3.5-9b-uncensored-hauhaucs-aggressive:q4_k_m": "Qwen 9B Uncensored (local)"
+    }
+  },
+  "browser": {
+    "edgeCandidates": [
+      "${ProgramFiles(x86)}\\Microsoft\\Edge\\Application\\msedge.exe",
+      "${ProgramFiles}\\Microsoft\\Edge\\Application\\msedge.exe"
+    ]
+  },
+  "virtualbox": {
+    "vboxmanage": "${ProgramFiles}\\Oracle\\VirtualBox\\VBoxManage.exe",
+    "manager": "${ProgramFiles}\\Oracle\\VirtualBox\\VirtualBox.exe",
+    "statusTimeoutMs": 3500,
+    "listTimeoutMs": 3200,
+    "startTimeoutMs": 180000,
+    "screenshotTimeoutMs": 2200,
+    "acpiTimeoutMs": 5000
+  },
+  "vm": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "name": "Kali-zSecurity",
+    "reserveMiB": 1536,
+    "maxScreenshotBytes": 12582912,
+    "shutdownPolls": 20,
+    "shutdownPollMs": 2000
+  },
+  "nsiFabric": {
+    "python": "${LOCALAPPDATA}\\NSI-Fabric\\msi-pilot-6ba20cd\\.venv\\Scripts\\python.exe",
+    "moduleDir": "${LOCALAPPDATA}\\NSI-Fabric\\msi-local-v1",
+    "healthEntry": "msi_local:nsi_msi_health",
+    "timeoutMs": 5000,
+    "maxOutputBytes": 16384
+  },
+  "lease": {
+    "startupMs": 90000,
+    "heartbeatMs": 130000,
+    "graceMs": 12000,
+    "serverReadyMs": 8000
+  },
+  "capabilities": {
+    "enabled": [
+      "host.health.read",
+      "vm.status.read",
+      "vm.start",
+      "vm.shutdown.clean",
+      "vm.display.capture",
+      "vm.console.open",
+      "model.list",
+      "model.show",
+      "model.chat",
+      "workbench.skill.read",
+      "source.list",
+      "source.read",
+      "source.search"
+    ]
+  }
+}

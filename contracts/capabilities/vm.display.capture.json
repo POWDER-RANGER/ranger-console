@@ -1,0 +1,98 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "vm.display.capture",
+  "version": "1.0.0",
+  "description": "Capture one PNG screenshot of the running or paused VM display for the read-only preview. The temporary file is deleted after reading.",
+  "category": "observation",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "contentMediaType": "image/png",
+    "contentEncoding": "binary",
+    "description": "PNG bytes, or no content when the VM has no display."
+  },
+  "adapter": {
+    "type": "builtin",
+    "handler": "vm.display",
+    "backend": {
+      "type": "vboxmanage",
+      "arguments": [
+        "controlvm",
+        "<vm.id>",
+        "screenshotpng",
+        "<temp>",
+        "0"
+      ]
+    }
+  },
+  "scope": "vm.display",
+  "resources": {
+    "exclusive": "none",
+    "notes": "Concurrent requests share one capture."
+  },
+  "timeoutMs": 4000,
+  "cancellation": "none",
+  "dataHandling": {
+    "classification": "sensitive",
+    "egress": "none",
+    "retention": "temp-deleted",
+    "notes": "Guest screen content; served only to the leased window, never to the model."
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/kali-display.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-observed",
+          "summary": "Operator listed this as currently functional; automated coverage uses fakes only.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/kali-display.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "server/kali-status.mjs (makeKaliFrameReader)"
+  }
+}

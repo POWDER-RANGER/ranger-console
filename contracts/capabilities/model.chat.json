@@ -1,0 +1,96 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "model.chat",
+  "version": "1.0.0",
+  "description": "Stream a chat turn from the selected local model through the loopback model gateway. The model receives only the tools the browser task enables.",
+  "category": "model",
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "model"
+    ],
+    "properties": {
+      "model": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256,
+        "pattern": "\\S"
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "description": "Ollama NDJSON chat stream, passed through unchanged."
+  },
+  "adapter": {
+    "type": "ollama-proxy",
+    "upstreamPath": "/api/chat"
+  },
+  "scope": "model.invoke",
+  "resources": {
+    "exclusive": "none",
+    "memoryMiB": "model-dependent"
+  },
+  "timeoutMs": 600000,
+  "cancellation": "abort-signal",
+  "dataHandling": {
+    "classification": "sensitive",
+    "egress": "loopback",
+    "retention": "browser-local",
+    "notes": "Task text and attachments go to the local Ollama only; run history stays in browser localStorage."
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/ranger-browser.test.mjs, test/workbench-auto-tools.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-observed",
+          "summary": "Operator listed this as currently functional; automated coverage uses fakes only.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/workbench-auto-tools.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "server/server.mjs (proxy), public/engine.js"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$id": "https://ranger.local/contracts/response.schema.json",
+  "title": "Ranger capability execution response v1",
+  "type": "object",
+  "required": ["protocol", "id", "capability", "version", "ok", "durationMs"],
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {"const": "ranger.invoke/1"},
+    "id": {"type": "string"},
+    "capability": {"type": "string"},
+    "version": {"type": "string"},
+    "ok": {"type": "boolean"},
+    "output": true,
+    "error": {
+      "type": "object", "required": ["code", "message"], "additionalProperties": false,
+      "properties": {
+        "code": {"enum": ["unknown_capability", "not_operational", "not_enabled", "not_authorized", "adapter_unbound", "not_server_side", "invalid_input", "invalid_output", "timeout", "cancelled", "adapter_error"]},
+        "message": {"type": "string", "maxLength": 300}
+      }
+    },
+    "durationMs": {"type": "integer", "minimum": 0}
+  }
+}

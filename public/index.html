@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Ranger Console</title>
+  <link rel="icon" href="/ranger-avatar.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+  <script src="/lifecycle.js" type="module"></script>
+  <script src="/kali-panel.js" type="module"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace">
+      <div class="brand"><img class="brand-avatar" src="/ranger-avatar.png" alt="" width="29" height="29"><div>Ranger <strong>Console</strong></div></div>
+      <button class="new-task" id="new-task" type="button"><span aria-hidden="true" class="plus"></span> New task</button>
+      <section class="history" aria-labelledby="history-heading">
+        <div class="sidebar-heading"><h2 id="history-heading">Recent runs</h2><button class="sidebar-button" id="clear-history" type="button" hidden>Clear</button></div>
+        <div id="history-list"></div>
+        <p id="history-empty">Completed runs appear here.</p>
+      </section>
+      <div class="sidebar-footer"><span class="local-mark" aria-hidden="true"></span><div><strong>Local workspace</strong><span>History stays in this browser</span><span class="maker-credit">Built by POWDER-RANGER</span></div></div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div id="connection" class="connection" data-state="checking" role="status"><span class="status-dot" aria-hidden="true"></span><span id="connection-label">Connecting to Ollama</span></div>
+        <div class="top-actions">
+          <label class="model-select"><span class="cube" aria-hidden="true"></span><span class="sr-only">Installed model</span><select id="model" disabled><option>Loading models…</option></select></label>
+          <button class="button controls-button" id="open-controls" type="button"><span class="sliders" aria-hidden="true"></span> Model controls</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <div class="intro">
+          <div class="intro-copy">
+            <h1>New task<span>.</span></h1>
+            <p>Bring your evidence, pick any installed model, and do the work locally.</p>
+          </div>
+          <div class="model-summary" id="model-summary" hidden>
+            <div class="model-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div><strong id="context-summary"></strong><p id="capability-summary"></p></div>
+          </div>
+        </div>
+
+        <section class="panel kali-panel" aria-labelledby="kali-title">
+          <div class="panel-header">
+            <h2 id="kali-title">MSI dashboard</h2>
+            <button class="button" type="button" id="kali-refresh">Refresh</button>
+          </div>
+          <div class="machine-grid">
+            <section aria-labelledby="msi-heading">
+              <h3 id="msi-heading">Windows host</h3>
+              <div id="msi-health" role="status">Checking MSI…</div>
+            </section>
+            <section aria-labelledby="kali-heading">
+              <h3 id="kali-heading">Kali-zSecurity · VirtualBox</h3>
+              <div><strong id="kali-state" role="status">Checking…</strong><small id="kali-checked-at"></small></div>
+              <p id="kali-note" class="kali-note" role="status"></p>
+              <button class="button" type="button" id="kali-start" disabled>Start Kali</button>
+              <button class="button" type="button" id="kali-clean-shutdown" disabled>Request clean shutdown</button>
+              <button class="button" type="button" id="kali-open-console" disabled>Open console…</button>
+              <p id="kali-console-status" class="kali-note" role="status">For keyboard and mouse, open VirtualBox Manager and select Kali-zSecurity → Show.</p>
+              <p id="kali-recovery-status" class="kali-note" role="status">For a stuck boot, request a clean shutdown, wait for Powered off, then start once.</p>
+            </section>
+          </div>
+          <section class="kali-display" aria-labelledby="kali-display-title">
+            <div class="kali-display-heading"><h3 id="kali-display-title">Kali desktop</h3><button class="button" id="kali-display-toggle" type="button" aria-pressed="true">Pause preview</button></div>
+            <p id="kali-display-status" role="status">Waiting for Kali…</p>
+            <img id="kali-display-image" alt="Live read-only Kali desktop" hidden>
+          </section>
+          <section class="intent-area" aria-labelledby="intent-title">
+            <h3 id="intent-title">Start a task</h3>
+            <div class="intent-actions" id="quick-intents">
+              <button type="button" class="button" data-intent="diagnose">Diagnose a problem</button>
+              <button type="button" class="button" data-intent="evidence">Review evidence</button>
+              <button type="button" class="button" data-intent="plan">Plan next steps</button>
+              <button type="button" class="button" data-intent="draft">Draft a report</button>
+            </div>
+          </section>
+        </section>
+
+        <section class="workflow-section" aria-labelledby="workflow-heading">
+          <h2 id="workflow-heading">Start with a workflow</h2>
+          <div class="workflow-grid" id="workflows">
+            <button type="button" class="workflow" data-mode="analyze" aria-pressed="false"><span class="workflow-icon analyze-icon" aria-hidden="true"></span><span><strong>Analyze</strong><small>Find themes and evidence</small></span></button>
+            <button type="button" class="workflow" data-mode="plan" aria-pressed="false"><span class="workflow-icon plan-icon" aria-hidden="true"></span><span><strong>Plan</strong><small>Map steps and tradeoffs</small></span></button>
+            <button type="button" class="workflow" data-mode="draft" aria-pressed="false"><span class="workflow-icon draft-icon" aria-hidden="true"></span><span><strong>Draft</strong><small>Write from a brief</small></span></button>
+            <button type="button" class="workflow" data-mode="extract" aria-pressed="false"><span class="workflow-icon extract-icon" aria-hidden="true"></span><span><strong>Extract</strong><small>Turn sources into JSON</small></span></button>
+          </div>
+        </section>
+
+        <div class="panel-grid">
+          <section class="panel task-panel" aria-labelledby="task-heading">
+            <div class="panel-header"><h2 id="task-heading">Task brief</h2><span class="mode-label" id="mode-label">Custom task</span></div>
+            <form id="task-form">
+              <label class="sr-only" for="prompt">Task instructions</label>
+              <textarea id="prompt" aria-keyshortcuts="Enter" aria-describedby="task-key-hint" maxlength="24000" placeholder="Describe the outcome you want. Include any constraints or details the model should prioritize." required></textarea>
+              <small id="task-key-hint">Enter to run · Shift+Enter for a new line</small>
+              <div id="attachment-area">
+                <div class="source-heading"><strong>Sources</strong><button type="button" class="text-button" id="add-files"><span aria-hidden="true">＋</span> Attach files</button></div>
+                <div class="drop-area" id="drop-area">
+                  <div id="file-list"></div>
+                  <p id="file-empty">Drop text files, code, CSVs, or images here.</p>
+                </div>
+                <input id="file-input" type="file" multiple hidden>
+                <p class="notice" id="source-notice" role="status" hidden></p>
+              </div>
+              <div class="run-footer">
+                <div><span class="run-options" id="run-options"></span><span class="run-shortcut" id="run-shortcut">Ctrl + Enter to run</span></div>
+                <button class="button run-button" id="run-button" type="submit" disabled>Run task <span aria-hidden="true">↗</span></button>
+                <button class="button stop-button" id="stop-button" type="button" hidden>Stop run <span aria-hidden="true">■</span></button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel result-panel" aria-labelledby="result-heading" id="results">
+            <div class="panel-header"><h2 id="result-heading">Result</h2><span class="result-status" id="result-status" role="status">Ready</span></div>
+            <div class="tabs" aria-label="Result views">
+              <button type="button" data-tab="output" aria-pressed="true">Output</button>
+              <button type="button" data-tab="reasoning" aria-pressed="false">Thinking</button>
+              <button type="button" data-tab="activity" aria-pressed="false">Activity</button>
+            </div>
+            <div class="result-viewport" id="result-viewport">
+              <div class="result-empty" id="result-empty"><span class="result-illustration" aria-hidden="true"><i></i><i></i><i></i></span><strong>Your result appears here</strong><p>Run a task to see the model’s response.</p></div>
+              <div class="result-content" id="result-content" tabindex="0" hidden></div>
+            </div>
+            <div class="result-footer">
+              <span id="result-metrics"></span>
+              <div class="result-actions" id="result-actions" hidden>
+                <button class="text-button" type="button" id="use-output">Use as source</button>
+                <button class="text-button" type="button" id="copy-output">Copy</button>
+                <button class="text-button export-button" type="button" id="export-output">Export <span aria-hidden="true">↓</span></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="controls" aria-labelledby="controls-title">
+    <div class="dialog-header"><div><h2 id="controls-title">Model controls</h2><p id="controls-model"></p></div><button class="button close-button" type="button" id="close-controls" aria-label="Close model controls">×</button></div>
+    <div class="controls-body">
+      <div class="control-grid">
+        <label>Context window<select id="context"><option value="default">Use model default</option><option value="4096">4K tokens</option><option value="8192">8K tokens</option><option value="16384">16K tokens</option><option value="32768">32K tokens</option><option value="65536">64K tokens</option><option value="131072">128K tokens</option></select><small id="context-hint">Larger windows use more memory.</small></label>
+        <label>Max generated tokens<input id="max-tokens" type="number" value="2048" min="64" max="8192" step="64"><small>Includes thinking tokens when enabled.</small></label>
+        <label>Thinking<select id="thinking"><option value="default">Use model default</option><option value="false" selected>Off</option><option value="true">On</option></select><small id="thinking-hint">The result has a separate Thinking view.</small></label>
+        <label>Temperature<input id="temperature" type="number" value="0.4" min="0" max="2" step="0.1"><small>Lower values generally give steadier output.</small></label>
+        <label>Output format<select id="format"><option value="text">Text / Markdown</option><option value="json">JSON</option><option value="schema">JSON schema</option></select></label>
+        <label>Text source access<select id="source-access"><option value="auto">Use tools when supported</option><option value="inline">Include full text in prompt</option></select><small>Tools can search and read attached text.</small></label>
+        <label>Keep model loaded<select id="keep-alive"><option value="0" selected>Unload after the task</option><option value="2m">2 minutes</option><option value="5m">5 minutes</option></select></label>
+      </div>
+      <label id="schema-field" hidden>JSON schema<textarea id="schema" rows="5" maxlength="12000" placeholder='{"type":"object","properties":{"summary":{"type":"string"}},"required":["summary"]}'></textarea></label>
+      <label>System instructions<textarea id="system" rows="4" maxlength="12000" placeholder="Optional rules for how the model should approach the task."></textarea></label>
+    </div>
+    <div class="dialog-footer"><button class="button" type="button" id="low-memory-preset">Low-memory preset</button><button class="button done-button" type="button" id="done-controls">Done</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+</body>
+</html>
+
+

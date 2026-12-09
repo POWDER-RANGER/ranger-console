@@ -1,0 +1,88 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "source.list",
+  "version": "1.0.0",
+  "description": "List the text files attached to this task.",
+  "category": "analysis",
+  "modelTool": {
+    "name": "list_sources",
+    "description": "List the text files attached to this task."
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {}
+  },
+  "outputSchema": {
+    "type": "array"
+  },
+  "adapter": {
+    "type": "browser",
+    "handler": "public/engine.js"
+  },
+  "scope": "browser.local",
+  "resources": {
+    "exclusive": "none"
+  },
+  "timeoutMs": 1000,
+  "cancellation": "none",
+  "dataHandling": {
+    "classification": "evidence",
+    "egress": "none",
+    "retention": "none",
+    "notes": "Reads only files the operator attached to the current task."
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "No baseline test existed; a Phase 1 unit test covers list, read bounds, search and unknown IDs.",
+          "ref": "test/source-tools.test.mjs (added in Phase 1)"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-observed",
+          "summary": "Operator listed this as currently functional; automated coverage uses fakes only.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/source-tools.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "public/engine.js (runTool)"
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$id": "https://ranger.local/contracts/capability.schema.json",
+  "title": "Ranger capability contract v1",
+  "description": "Every capability Ranger can describe, list or invoke. Registration never authorizes execution; see docs/capabilities.md.",
+  "type": "object",
+  "required": ["contract", "id", "version", "description", "category", "inputSchema", "outputSchema", "adapter", "scope", "resources", "timeoutMs", "cancellation", "dataHandling", "lifecycle", "validation", "provenance"],
+  "additionalProperties": false,
+  "properties": {
+    "contract": {"const": "ranger.capability/1"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*(\\.[a-z][a-z0-9-]*)+$", "maxLength": 80},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "description": {"type": "string", "minLength": 10, "maxLength": 400},
+    "category": {"enum": ["observation", "infrastructure-control", "model", "analysis", "method"]},
+    "inputSchema": {"type": "object"},
+    "outputSchema": {"type": "object"},
+    "modelTool": {
+      "type": "object", "required": ["name", "description"], "additionalProperties": false,
+      "properties": {"name": {"type": "string", "pattern": "^[a-z_]{3,40}$"}, "description": {"type": "string", "maxLength": 300}}
+    },
+    "adapter": {
+      "type": "object", "required": ["type"], "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["builtin", "ollama-proxy", "browser", "python-stdio"]},
+        "handler": {"type": "string", "maxLength": 80},
+        "upstreamPath": {"type": "string", "pattern": "^/api/[a-z]+$"},
+        "backend": {
+          "type": "object", "required": ["type"], "additionalProperties": false,
+          "properties": {
+            "type": {"enum": ["python-stdio", "vboxmanage", "process-launch"]},
+            "entryConfigKey": {"type": "string"},
+            "arguments": {"type": "array", "items": {"type": "string"}, "maxItems": 12}
+          }
+        }
+      }
+    },
+    "scope": {"enum": ["public.read", "model.invoke", "vm.control", "vm.display", "vm.console", "browser.local"]},
+    "resources": {
+      "type": "object", "additionalProperties": false, "required": ["exclusive"],
+      "properties": {
+        "exclusive": {"type": "string", "maxLength": 60},
+        "memoryMiB": {"type": "string", "maxLength": 80},
+        "notes": {"type": "string", "maxLength": 300}
+      }
+    },
+    "timeoutMs": {"type": "integer", "minimum": 100, "maximum": 600000},
+    "cancellation": {"enum": ["abort-signal", "kill-process", "not-cancellable-after-dispatch", "none"]},
+    "dataHandling": {
+      "type": "object", "required": ["classification", "egress", "retention"], "additionalProperties": false,
+      "properties": {
+        "classification": {"enum": ["public", "operational", "sensitive", "evidence"]},
+        "egress": {"enum": ["none", "loopback"]},
+        "retention": {"enum": ["none", "browser-local", "temp-deleted"]},
+        "notes": {"type": "string", "maxLength": 300}
+      }
+    },
+    "lifecycle": {
+      "type": "object", "required": ["state", "history"], "additionalProperties": false,
+      "properties": {
+        "state": {"enum": ["Proposed", "Discovered", "Specified", "Implemented", "Tested", "Verified", "Operational", "Deprecated"]},
+        "history": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["state", "at", "evidence"], "additionalProperties": false,
+            "properties": {
+              "state": {"enum": ["Proposed", "Discovered", "Specified", "Implemented", "Tested", "Verified", "Operational", "Deprecated"]},
+              "at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}"},
+              "evidence": {
+                "type": "object", "required": ["method", "summary"], "additionalProperties": false,
+                "properties": {
+                  "method": {"enum": ["source-review", "automated-fake", "automated-real", "operator-observed", "operator-approval", "failure", "retirement"]},
+                  "summary": {"type": "string", "minLength": 5, "maxLength": 400},
+                  "ref": {"type": "string", "maxLength": 200},
+                  "approvedBy": {"type": "string", "maxLength": 80}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["at", "method", "result", "ref"], "additionalProperties": false,
+        "properties": {
+          "at": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}"},
+          "method": {"enum": ["automated-fake", "automated-real", "operator-observed"]},
+          "result": {"enum": ["pass", "fail"]},
+          "ref": {"type": "string", "maxLength": 200}
+        }
+      }
+    },
+    "provenance": {
+      "type": "object", "required": ["origin", "source"], "additionalProperties": false,
+      "properties": {
+        "origin": {"enum": ["baseline-original", "phase-1", "discovered"]},
+        "source": {"type": "string", "maxLength": 200},
+        "notes": {"type": "string", "maxLength": 300}
+      }
+    }
+  }
+}

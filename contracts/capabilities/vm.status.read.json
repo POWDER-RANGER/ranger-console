@@ -1,0 +1,187 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "vm.status.read",
+  "version": "1.0.0",
+  "description": "Read the enrolled VirtualBox VM power state, guest readiness, start guards and recovery phase without changing anything.",
+  "category": "observation",
+  "modelTool": {
+    "name": "get_vm_status",
+    "description": "Read the enrolled VM state, guest readiness, and the last recovery outcome. Does not inspect the guest screen or change anything."
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "name",
+      "platform",
+      "state",
+      "guestBoot",
+      "checkedAt",
+      "memoryMiB",
+      "availableMiB",
+      "starting",
+      "startFailure",
+      "recovery",
+      "shutdownPending",
+      "startBlock"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string"
+      },
+      "platform": {
+        "const": "VirtualBox"
+      },
+      "state": {
+        "enum": [
+          "running",
+          "poweroff",
+          "paused",
+          "saved",
+          "aborted",
+          "starting",
+          "stopping",
+          "saving",
+          "restoring",
+          "teleporting",
+          "stuck",
+          "unknown",
+          "unavailable"
+        ]
+      },
+      "guestBoot": {
+        "enum": [
+          "not_running",
+          "guest_service_up",
+          "unconfirmed"
+        ]
+      },
+      "checkedAt": {
+        "type": "string"
+      },
+      "memoryMiB": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "availableMiB": {
+        "type": "integer"
+      },
+      "starting": {
+        "type": "boolean"
+      },
+      "startFailure": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "recovery": {
+        "enum": [
+          "idle",
+          "waiting",
+          "ready",
+          "timed_out",
+          "failed",
+          "stopped_uncleanly",
+          "retry_used"
+        ]
+      },
+      "shutdownPending": {
+        "type": "boolean"
+      },
+      "startBlock": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "pattern": "^[a-z_]{1,40}$"
+      }
+    }
+  },
+  "adapter": {
+    "type": "builtin",
+    "handler": "vm.status",
+    "backend": {
+      "type": "vboxmanage",
+      "arguments": [
+        "showvminfo",
+        "<vm.id>",
+        "--machinereadable"
+      ]
+    }
+  },
+  "scope": "public.read",
+  "resources": {
+    "exclusive": "none",
+    "notes": "Cached 3.5 s; concurrent reads share one VBoxManage call."
+  },
+  "timeoutMs": 8000,
+  "cancellation": "none",
+  "dataHandling": {
+    "classification": "operational",
+    "egress": "none",
+    "retention": "none",
+    "notes": "Only bounded, enumerated fields are returned; raw VBoxManage output never leaves the server."
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-real",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/kali-status.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-real",
+          "summary": "Automated test exercised the real MSI dependency and passed.",
+          "ref": "test/kali-status.test.mjs: real MSI probe"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-real",
+      "result": "pass",
+      "ref": "test/kali-status.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "server/kali-status.mjs"
+  }
+}

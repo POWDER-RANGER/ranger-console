@@ -1,0 +1,16 @@
+{
+  "name": "ranger-console",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Local operator console: Ollama task runner, MSI host health and Kali VM controls behind a typed capability registry.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "start": "node server/managed-launch.mjs",
+    "test": "node --test test/*.test.mjs",
+    "check-config": "node server/config.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

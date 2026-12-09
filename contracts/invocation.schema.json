@@ -1,0 +1,14 @@
+{
+  "$id": "https://ranger.local/contracts/invocation.schema.json",
+  "title": "Ranger capability invocation request v1",
+  "type": "object",
+  "required": ["protocol", "id", "capability", "input"],
+  "additionalProperties": false,
+  "properties": {
+    "protocol": {"const": "ranger.invoke/1"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9-]{8,64}$"},
+    "capability": {"type": "string", "maxLength": 80},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "input": {"type": "object"}
+  }
+}

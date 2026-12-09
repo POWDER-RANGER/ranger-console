@@ -1,0 +1,101 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "vm.console.open",
+  "version": "1.0.0",
+  "description": "Open VirtualBox Manager with no arguments so the operator can use the VM console. Does not start, stop or type into the VM.",
+  "category": "infrastructure-control",
+  "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "ok"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "ok": {
+        "type": "boolean"
+      },
+      "reason": {
+        "type": "string",
+        "pattern": "^[a-z_]{1,40}$"
+      }
+    }
+  },
+  "adapter": {
+    "type": "builtin",
+    "handler": "vm.console",
+    "backend": {
+      "type": "process-launch",
+      "arguments": []
+    }
+  },
+  "scope": "vm.console",
+  "resources": {
+    "exclusive": "none"
+  },
+  "timeoutMs": 6000,
+  "cancellation": "none",
+  "dataHandling": {
+    "classification": "operational",
+    "egress": "none",
+    "retention": "none"
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/kali-console.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-observed",
+          "summary": "Operator listed this as currently functional; automated coverage uses fakes only.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/kali-console.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "server/kali-console.mjs"
+  }
+}

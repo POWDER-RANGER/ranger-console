@@ -1,0 +1,118 @@
+{
+  "contract": "ranger.capability/1",
+  "id": "workbench.skill.read",
+  "version": "1.0.0",
+  "description": "Return one fixed, built-in method recipe (evidence, diagnose, plan, compare, draft, extract, review, handoff) for the model to follow.",
+  "category": "method",
+  "modelTool": {
+    "name": "read_workbench_skill",
+    "description": "Load a short method for this task only when useful. Choose evidence, diagnose, plan, compare, draft, extract, review, or handoff."
+  },
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "skill"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "skill": {
+        "type": "string",
+        "enum": [
+          "evidence",
+          "diagnose",
+          "plan",
+          "compare",
+          "draft",
+          "extract",
+          "review",
+          "handoff"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "type": "object",
+    "required": [
+      "skill",
+      "method"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "skill": {
+        "type": "string"
+      },
+      "method": {
+        "type": "string"
+      }
+    }
+  },
+  "adapter": {
+    "type": "browser",
+    "handler": "public/workbench-tools.js"
+  },
+  "scope": "browser.local",
+  "resources": {
+    "exclusive": "none"
+  },
+  "timeoutMs": 1000,
+  "cancellation": "none",
+  "dataHandling": {
+    "classification": "public",
+    "egress": "none",
+    "retention": "none"
+  },
+  "lifecycle": {
+    "state": "Operational",
+    "history": [
+      {
+        "state": "Implemented",
+        "at": "2026-12-03",
+        "evidence": {
+          "method": "source-review",
+          "summary": "Existing code imported unchanged into the canonical repository.",
+          "ref": "baseline-original (git tag), Qwen Workbench as of 2026-12-03"
+        }
+      },
+      {
+        "state": "Tested",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "automated-fake",
+          "summary": "Baseline automated suite passed on the MSI (25/25) before Phase 1 changes.",
+          "ref": "test/workbench-auto-tools.test.mjs"
+        }
+      },
+      {
+        "state": "Verified",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-observed",
+          "summary": "Operator listed this as currently functional; automated coverage uses fakes only.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)"
+        }
+      },
+      {
+        "state": "Operational",
+        "at": "2026-12-08",
+        "evidence": {
+          "method": "operator-approval",
+          "summary": "Operator required this capability preserved as functional.",
+          "ref": "Phase 1 authorization 2026-12-08, section 4 (regression list)",
+          "approvedBy": "Curtis Farrar"
+        }
+      }
+    ]
+  },
+  "validation": [
+    {
+      "at": "2026-12-08",
+      "method": "automated-fake",
+      "result": "pass",
+      "ref": "test/workbench-auto-tools.test.mjs"
+    }
+  ],
+  "provenance": {
+    "origin": "baseline-original",
+    "source": "public/workbench-tools.js"
+  }
+}
