@@ -85,8 +85,21 @@ Memory note: with Kali running, free RAM was 1.5-2.2 GiB. Loading the 9B (6.4 GB
 
 Not done: the model picker in a real Workbench window (that needs the managed launcher to open Edge on Curtis's desktop).
 
+### 2026-12-13 — branch `claude/project-thread-6h7vex`, stacked on PR #1 (Linux cloud container, Node 22.23.5)
+
+Baseline: PR #1 head `b7ca145`, `npm test` 77 tests, 75 pass, 2 skip (MSI-only), 0 fail. Curtis handed these engineering calls over ("figure it out"); both are defaults that change no scope, lifecycle or enabled list.
+
+| Change | State | Evidence |
+|---|---|---|
+| BACKLOG item 1: `resolveContext()` in `public/model-routing.js`. With Context on "Use model default" and no `num_ctx` in the model's Modelfile, the Workbench now sends `models.fallbackContext` (new key, default 8192, clamped to the trained length). A Modelfile `num_ctx` is still left alone (nothing sent); an explicit choice always wins; if `/api/show` has not answered, nothing is sent, as before. The context hint says when the fallback applies. | implemented, tested (fixture) | `test/model-routing.test.mjs`: rules, and a stubbed-fetch run through `public/engine.js` showing `options.num_ctx` 8192 reaches `/api/chat` only in the fallback case; mutation (fallback sends nothing) fails it. `test/config.test.mjs`, `test/server-routes.test.mjs` (`/api/ui-config` exposes it) |
+| BACKLOG item 3 (this repo's side): `createHealthCache()` in `server/msi-dashboard.mjs`. After the 4 s fresh window, the last good host reading is served up to `nsiFabric.maxStaleMs` (new key, default 30000) old while one single-flight sample refreshes it. `unavailable` readings are never served stale; a failed refresh keeps the last reading; `0` restores the old wait. VM start safety reads `os.freemem()` itself and does not use this cache. | implemented, tested (fixture), benchmarked (fixture) | `test/host-health-cache.test.mjs` (6 tests, deterministic clock; mutations fail them). `bench/host-health.bench.mjs`, fixture sample 1249 ms (the MSI p50), refresh every 8 s: panel wait p50 1251 ms → 0 ms, NSI-Fabric samples 9 → 9 |
+
+`npm test`: 86 tests, 84 pass, 2 skip (MSI-only), 0 fail. `npm run check-config`: valid.
+
+**Unverified:** nothing ran on the MSI. Not yet seen: the default model loading and answering from a real Workbench window with "Use model default"; the VM panel's refresh feel with real NSI-Fabric. The 1.0 s `import msi_local` cost itself is in NSI-Fabric and unchanged.
+
 ## Blocked / needs the owner
 
 - `config/local.json` does not exist on the MSI either; the enrolled UUID is only in the original tree's `default.json`. Curtis to create `config/local.json` (the MSI run used a temporary override outside the repo).
-- Default model fails to load with "Use model default" context on this MSI (see the MSI run); owner decides the fix.
+- Default model load failure: fix on branch `claude/project-thread-6h7vex` (8K fallback context); needs one real Workbench run on the MSI to confirm.
 - The Phase 2 plan was not in the snapshot; `docs/phase-2.md` lists only what code and ADRs defer.
