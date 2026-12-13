@@ -43,6 +43,7 @@ VirtualBox and NSI-Fabric degrade to "unavailable" in the dashboard.
 | `models.default` | `qwen3:4b-instruct-2507-q4_K_M` | browser fallback model |
 | `models.preferred` | Qwen 9B (HauhauCS) | tried, in order, before `default` (case-insensitive) |
 | `models.labels` | 5 labels | display names in the model picker |
+| `models.fallbackContext` | 8192 | `num_ctx` sent when Context is "Use model default" and the model's Modelfile sets none (clamped to the model's trained length); 512-1048576 |
 | `browser.edgeCandidates` | x86 then x64 Edge paths | launcher (first existing path) |
 | `virtualbox.vboxmanage`, `.manager` | under `${ProgramFiles}\Oracle\VirtualBox` | VM modules |
 | `virtualbox.*TimeoutMs` | 3500 / 3200 / 180000 / 2200 / 5000 | status, list, start, screenshot, ACPI |
@@ -52,6 +53,7 @@ VirtualBox and NSI-Fabric degrade to "unavailable" in the dashboard.
 | `vm.shutdownPolls`, `vm.shutdownPollMs` | 20, 2000 | clean-shutdown confirmation window (40 s) |
 | `nsiFabric.python`, `.moduleDir`, `.healthEntry` | NSI-Fabric venv and `msi_local:nsi_msi_health` | host health |
 | `nsiFabric.timeoutMs`, `.maxOutputBytes` | 5000, 16384 | stdio adapter bounds |
+| `nsiFabric.maxStaleMs` | 30000 | after the 4 s cache, the last good host reading is served up to this old while one background sample runs; `0` waits for every sample (previous behaviour); 0-600000 |
 | `lease.startupMs`, `.heartbeatMs`, `.graceMs` | 90000, 130000, 12000 | window lease |
 | `lease.serverReadyMs` | 8000 | launcher wait for the server |
 | `capabilities.enabled` | the 13 baseline ids | execution allowlist (see capabilities.md) |

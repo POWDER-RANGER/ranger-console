@@ -91,6 +91,8 @@ export function validateConfig(c, { checkFiles = true, exists = existsSync } = {
   for (const key of ['statusTimeoutMs', 'listTimeoutMs', 'startTimeoutMs', 'screenshotTimeoutMs', 'acpiTimeoutMs']) need(posInt(c.virtualbox?.[key]), `virtualbox.${key} must be a positive integer.`);
   need(/^[A-Za-z_][\w.]*:[A-Za-z_]\w*$/.test(c.nsiFabric?.healthEntry || ''), 'nsiFabric.healthEntry must look like module:function.');
   need(posInt(c.nsiFabric?.timeoutMs) && posInt(c.nsiFabric?.maxOutputBytes, 256, 1048576), 'nsiFabric timeout and output limit must be positive integers.');
+  need(Number.isSafeInteger(c.nsiFabric?.maxStaleMs) && c.nsiFabric.maxStaleMs >= 0 && c.nsiFabric.maxStaleMs <= 600000,
+    'nsiFabric.maxStaleMs must be an integer from 0 to 600000.');
   for (const key of ['startupMs', 'heartbeatMs', 'graceMs', 'serverReadyMs']) need(posInt(c.lease?.[key]), `lease.${key} must be a positive integer.`);
   need(c.lease?.heartbeatMs > 10000, 'lease.heartbeatMs must exceed the 10 s window ping interval.');
   need(Array.isArray(c.capabilities?.enabled) && c.capabilities.enabled.every(x => typeof x === 'string'), 'capabilities.enabled must be a string array.');
