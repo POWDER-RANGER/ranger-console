@@ -33,7 +33,8 @@ test('local.json overrides deeply and environment overrides the port', () => {
 });
 test('unsafe or malformed configuration refuses to load', () => {
   for (const bad of [{ server: { host: '0.0.0.0' } }, { server: { port: 80 } }, { ollama: { url: 'http://10.0.0.5:11434' } },
-    { vm: { id: 'not-a-uuid' } }, { lease: { heartbeatMs: 5000 } }, { capabilities: { enabled: 'all' } }]) {
+    { vm: { id: 'not-a-uuid' } }, { lease: { heartbeatMs: 5000 } }, { capabilities: { enabled: 'all' } },
+    { models: { fallbackContext: 100 } }, { models: { fallbackContext: '8192' } }]) {
     assert.throws(() => loadConfig({ env, root: fixtureRoot(bad) }), ConfigError, JSON.stringify(bad));
   }
   assert.throws(() => loadConfig({ env, root: fixtureRoot('{ not json') }), /not valid JSON/);

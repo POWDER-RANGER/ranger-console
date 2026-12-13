@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { fallbackModelSettings, normalizeModelSettings, labelFor, orderModels, chooseInstalledModel, isChatModel, sameModel } from '../public/model-routing.js';
+import { fallbackModelSettings, normalizeModelSettings, labelFor, orderModels, chooseInstalledModel, isChatModel, sameModel, resolveContext, defaultFallbackContext } from '../public/model-routing.js';
 
 const settings = {
   default: 'qwen3:4b-instruct-2507-q4_K_M',
@@ -57,7 +57,11 @@ test('malformed ui-config model settings are rejected whole; non-string entries 
     assert.equal(normalizeModelSettings(bad), null, JSON.stringify(bad));
   }
   assert.deepEqual(normalizeModelSettings({ default: 'a', preferred: ['b', 3], labels: { a: 'A', b: 4 } }),
-    { default: 'a', preferred: ['b'], labels: { a: 'A' } });
+    { default: 'a', preferred: ['b'], labels: { a: 'A' }, fallbackContext: defaultFallbackContext });
+  assert.equal(normalizeModelSettings({ default: 'a', preferred: [], labels: {}, fallbackContext: 4096 }).fallbackContext, 4096);
+  for (const bad of [0, -1, 1.5, '8192', null]) {
+    assert.equal(normalizeModelSettings({ default: 'a', preferred: [], labels: {}, fallbackContext: bad }).fallbackContext, defaultFallbackContext);
+  }
   assert.equal(sameModel('A', 'a'), true);
   assert.equal(sameModel('a', undefined), false);
 });
@@ -72,4 +76,58 @@ test('every module the browser imports is served by the server allowlist', () =>
   }
   const html = readFileSync(new URL('index.html', dir), 'utf8');
   for (const [, target] of html.matchAll(/src="\/?([\w.-]+\.js)"/g)) assert.ok(served.has(target), `index.html loads ${target}, which the server does not serve`);
+});
+
+// MSI run 2026-12-09: qwen3:4b-instruct-2507-q4_K_M has no num_ctx in its Modelfile. With Context on
+// "Use model default" the Workbench sent no num_ctx, Ollama 0.40.16 sized the KV cache for 262,144
+// tokens (32 GiB) and the model failed to load. With num_ctx 8192 it loaded in 2.7 s.
+test('"Use model default" sends the fallback context only when the model sets no num_ctx', () => {
+  const qwen4b = { defaultContext: null, maxContext: 262144 };
+  assert.deepEqual(resolveContext({ choice: 'default', ...qwen4b, fallbackContext: 8192 }),
+    { numCtx: 8192, budget: 8192, source: 'fallback' });
+  // A Modelfile num_ctx is the model's own default: nothing is sent, the budget follows it.
+  assert.deepEqual(resolveContext({ choice: 'default', defaultContext: 16384, maxContext: 131072, fallbackContext: 8192 }),
+    { numCtx: undefined, budget: 16384, source: 'model' });
+  // An explicit choice always wins, including one above the fallback.
+  assert.deepEqual(resolveContext({ choice: '32768', ...qwen4b, fallbackContext: 8192 }),
+    { numCtx: 32768, budget: 32768, source: 'operator' });
+  assert.deepEqual(resolveContext({ choice: 4096, defaultContext: 16384, fallbackContext: 8192 }),
+    { numCtx: 4096, budget: 4096, source: 'operator' });
+  // Never above what the model was trained for.
+  assert.equal(resolveContext({ choice: 'default', defaultContext: null, maxContext: 4096, fallbackContext: 8192 }).numCtx, 4096);
+  // Model details not loaded yet (or /api/show failed): previous behavior, nothing sent.
+  assert.deepEqual(resolveContext({ choice: 'default', defaultContext: undefined, fallbackContext: 8192 }),
+    { numCtx: undefined, budget: undefined, source: 'unknown' });
+  assert.equal(resolveContext({ choice: 'default', defaultContext: null }).numCtx, defaultFallbackContext);
+  assert.equal(resolveContext({ choice: 'default', defaultContext: null, fallbackContext: 0 }).source, 'none');
+});
+
+test('the Workbench builds its run context from resolveContext (wiring check)', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /resolveContext\(\{ choice: \$\('context'\)\.value, defaultContext: details\?\.defaultContext,/);
+  assert.match(app, /const \{ numCtx: contextOverride, budget: contextBudget \} = runContext\(\);/);
+  assert.match(app, /context: contextBudget, contextOverride,/);
+  const engine = readFileSync(new URL('../public/engine.js', import.meta.url), 'utf8');
+  assert.match(engine, /if \(contextOverride\) options\.num_ctx = contextOverride;/);
+});
+
+test('a run on a model without num_ctx reaches Ollama with num_ctx = fallbackContext (engine, stubbed fetch)', async () => {
+  const { runTask } = await import('../public/engine.js');
+  const sent = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (path, init) => {
+    sent.push({ path, body: JSON.parse(init.body) });
+    return new Response(JSON.stringify({ message: { content: 'ok' } }) + '\n' + JSON.stringify({ done: true, done_reason: 'stop', eval_count: 1 }) + '\n');
+  };
+  try {
+    const run = (ctx) => runTask({ model: 'qwen3:4b-instruct-2507-q4_K_M', prompt: 'hi', instructions: '', context: ctx.budget,
+      contextOverride: ctx.numCtx, maxTokens: 64, temperature: 0.2, keepAlive: '5m', sources: [], useTools: false, autoTools: false }, () => {});
+    await run(resolveContext({ choice: 'default', defaultContext: null, maxContext: 262144, fallbackContext: 8192 }));
+    await run(resolveContext({ choice: 'default', defaultContext: 16384, fallbackContext: 8192 }));
+    await run(resolveContext({ choice: 'default', defaultContext: undefined, fallbackContext: 8192 }));
+  } finally { globalThis.fetch = realFetch; }
+  assert.deepEqual(sent.map(s => s.path), ['/api/chat', '/api/chat', '/api/chat']);
+  assert.equal(sent[0].body.options.num_ctx, 8192);
+  assert.equal(Object.hasOwn(sent[1].body.options, 'num_ctx'), false);
+  assert.equal(Object.hasOwn(sent[2].body.options, 'num_ctx'), false);
 });

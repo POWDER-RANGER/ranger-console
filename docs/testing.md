@@ -29,10 +29,11 @@ VirtualBox, Edge or NSI-Fabric behaviour.
 | `config.test.mjs` | precedence, placeholder expansion, refusal of unsafe config, warnings | fixture |
 | `registry.test.mjs` | 14 contracts vs meta-schema, Operational set equals the allowlist, lifecycle rules, gating, timeouts, PNG output, model-tool drift | fixture |
 | `contract-consistency.test.mjs` | contracts vs server: builtin handlers bound (none orphaned), route capability exists/enabled with the same scope, proxy paths, browser modules served, registry error codes in `response.schema.json` | fixture (reads source as text) |
-| `model-routing.test.mjs` | model selection order, case handling, non-chat filter, fallback/config drift, served-module allowlist | fixture |
+| `model-routing.test.mjs` | model selection order, case handling, non-chat filter, fallback/config drift, served-module allowlist, context window resolution (fallback `num_ctx` through the engine, stubbed fetch) | fixture |
 | `source-tools.test.mjs`, `workbench-auto-tools.test.mjs` | attached-source tools, Workbench tools, tool-call loop against a fake model | fixture |
 | `kali-status.test.mjs` | VM state parsing, guest readiness | fixture; one MSI-only probe |
 | `msi-dashboard.test.mjs` | telemetry sanitising, VM start guards | fixture; one MSI-only probe |
+| `host-health-cache.test.mjs` | host health fresh/stale/refresh rules, single-flight, unavailable never served stale | fixture |
 | `kali-start-queue.test.mjs`, `kali-clean-recovery.test.mjs`, `kali-display.test.mjs`, `kali-console.test.mjs` | start queue, clean-shutdown recovery, screenshot reader, Manager launch | fixture |
 | `python-stdio.test.mjs` | `ranger.stdio/1` round trip, limits, timeout, cancellation, protocol violations | live-local (Python 3) |
 | `launcher-ownership.test.mjs` | borrow vs own, stop only owned processes | live-local |

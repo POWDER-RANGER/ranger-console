@@ -115,7 +115,7 @@
   "scope": "public.read",
   "resources": {
     "exclusive": "none",
-    "notes": "One Python process per sample; results cached 4 s."
+    "notes": "One Python process per sample; results cached 4 s, then served up to nsiFabric.maxStaleMs old while one background sample refreshes them (checkedAt shows their age)."
   },
   "timeoutMs": 7000,
   "cancellation": "kill-process",

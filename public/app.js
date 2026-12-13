@@ -1,6 +1,6 @@
 import { api, runTask } from './engine.js';
 import {isTaskSubmitKey} from './workbench-tools.js';
-import { fallbackModelSettings, normalizeModelSettings, labelFor as labelForModel, orderModels, chooseInstalledModel } from './model-routing.js';
+import { fallbackModelSettings, normalizeModelSettings, labelFor as labelForModel, orderModels, chooseInstalledModel, resolveContext } from './model-routing.js';
 
 const $ = (id) => document.getElementById(id);
 const modes = {
@@ -19,6 +19,8 @@ const uiConfigReady = fetch('/api/ui-config', { signal: AbortSignal.timeout(3000
   .then((c) => { modelSettings = normalizeModelSettings(c?.models) || modelSettings; })
   .catch(() => {});
 const labelFor = (name) => labelForModel(modelSettings, name);
+const runContext = () => resolveContext({ choice: $('context').value, defaultContext: details?.defaultContext,
+  maxContext: details?.maxContext, fallbackContext: modelSettings.fallbackContext });
 const toolLabels = { list_sources: 'Listed sources', read_source: 'Read source', search_sources: 'Searched sources', read_workbench_skill:'Selected skill', get_windows_health:'Read Windows health', get_vm_status:'Read VM status', list_local_models:'Listed local models' };
 const textLimit = 2 * 1024 * 1024;
 const imageLimit = 4 * 1024 * 1024;
@@ -90,7 +92,7 @@ function updateRunControls() {
   });
   $('use-output').disabled = running || attaching;
   $('schema-field').hidden = $('format').value !== 'schema';
-  const selectedContext = $('context').value === 'default' ? details?.defaultContext : Number($('context').value);
+  const selectedContext = runContext().budget;
   const labels = [];
   if (selectedContext) labels.push(tokenLabel(selectedContext) + ' context');
   const formatLabels = { json: 'JSON', schema: 'JSON schema' };
@@ -130,9 +132,12 @@ function updateModelCard() {
   const contextNote = isHeavyModel
     ? 'This 27B model can use system RAM. Try a smaller model for quick tasks.'
     : 'Larger windows use more memory.';
+  const fallback = details && !details.defaultContext ? runContext() : null;
   $('context-hint').textContent = details?.defaultContext
     ? 'Model default is ' + tokenLabel(details.defaultContext) + '. ' + contextNote
-    : contextNote;
+    : fallback?.source === 'fallback'
+      ? 'This model sets no context window, so "Use model default" sends ' + tokenLabel(fallback.numCtx) + '. ' + contextNote
+      : contextNote;
   if (details) {
     $('context-summary').textContent = details.defaultContext ? tokenLabel(details.defaultContext) + ' default context' : 'Installed model';
     const labels = [['thinking', 'Thinking'], ['vision', 'Vision'], ['tools', 'Automatic tools']]
@@ -461,13 +466,13 @@ function readConfig() {
   if (sources.some((source) => source.kind === 'image') && !supports('vision')) {
     throw new Error('Select a vision-capable model to run with images, or remove the image attachments.');
   }
-  const contextOverride = $('context').value === 'default' ? undefined : Number($('context').value);
+  const { numCtx: contextOverride, budget: contextBudget } = runContext();
   const thinkingChoice = $('thinking').value;
   const thinkingValue = thinkingChoice.startsWith('value:') ? thinkingChoice.slice(6) : undefined;
   const thinking = thinkingValue === 'true' ? true : thinkingValue === 'false' ? false : thinkingValue;
   return {
     model: $('model').value, prompt: $('prompt').value.trim(), instructions: $('system').value.trim(),
-    format, context: contextOverride || details?.defaultContext, contextOverride,
+    format, context: contextBudget, contextOverride,
     maxTokens, temperature, thinking, keepAlive: $('keep-alive').value,
     sources: [...sources], useTools: $('source-access').value === 'auto' && supports('tools'), autoTools: supports('tools'),
   };

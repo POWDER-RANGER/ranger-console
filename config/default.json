@@ -19,7 +19,8 @@
       "orca-qwen27b:latest": "Orca Qwen 27B · 16K",
       "orca-qwen27b-128k:latest": "Orca Qwen 27B · 128K",
       "hf.co/hauhaucs/qwen3.5-9b-uncensored-hauhaucs-aggressive:q4_k_m": "Qwen 9B Uncensored (local)"
-    }
+    },
+    "fallbackContext": 8192
   },
   "browser": {
     "edgeCandidates": [
@@ -49,7 +50,8 @@
     "moduleDir": "${LOCALAPPDATA}\\NSI-Fabric\\msi-local-v1",
     "healthEntry": "msi_local:nsi_msi_health",
     "timeoutMs": 5000,
-    "maxOutputBytes": 16384
+    "maxOutputBytes": 16384,
+    "maxStaleMs": 30000
   },
   "lease": {
     "startupMs": 90000,
