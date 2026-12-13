@@ -46,6 +46,7 @@ test('route table enforces authentication, scope, method and body rules', async 
     assert.equal((await post('/api/ps')).status, 405);
     const ui = await (await get('/api/ui-config')).json();
     assert.equal(typeof ui.models.default, 'string');
+    assert.equal(ui.models.fallbackContext, 8192);
     assert.equal(Object.hasOwn(ui, 'vm'), false);
 
     for (const path of ['/api/kali-start', '/api/kali-clean-shutdown', '/api/kali-open-console', '/api/kali-display']) {

@@ -92,7 +92,8 @@ const routes = new Map([
   ['/api/kali-status', { methodError: 'Read-only endpoint.', GET: { scope: 'public.read', run: (req, res, p) => capability(res, 'vm.status.read', p) } }],
   ['/api/capabilities', { methodError: 'Read-only endpoint.', GET: { scope: 'public.read', run: (req, res) => reply(res, 200, { capabilities: registry.list() }) } }],
   ['/api/ui-config', { methodError: 'Read-only endpoint.', GET: { scope: 'public.read', run: (req, res) => reply(res, 200, {
-    models: { default: config.models.default, preferred: config.models.preferred, labels: config.models.labels } }) } }],
+    models: { default: config.models.default, preferred: config.models.preferred, labels: config.models.labels,
+      fallbackContext: config.models.fallbackContext } }) } }],
   ['/api/kali-start', { POST: { scope: 'vm.control', denied: windowDenied, noBody: noParams,
     run: (req, res, p) => capability(res, 'vm.start', p, r => r.ok ? 202 : 409) } }],
   ['/api/kali-clean-shutdown', { POST: { scope: 'vm.control', denied: windowDenied, noBody: noParams,

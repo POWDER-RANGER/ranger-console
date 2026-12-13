@@ -19,7 +19,8 @@
       "orca-qwen27b:latest": "Orca Qwen 27B · 16K",
       "orca-qwen27b-128k:latest": "Orca Qwen 27B · 128K",
       "hf.co/hauhaucs/qwen3.5-9b-uncensored-hauhaucs-aggressive:q4_k_m": "Qwen 9B Uncensored (local)"
-    }
+    },
+    "fallbackContext": 8192
   },
   "browser": {
     "edgeCandidates": [

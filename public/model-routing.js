@@ -8,6 +8,11 @@
 //   4. the smallest installed chat model, then by name
 // Embedding, reranker, speech and similar non-chat models are never picked automatically.
 
+// Context window sent when the operator leaves Context on "Use model default" and the model's
+// Modelfile sets no num_ctx. Without it Ollama sizes the KV cache for the model's native context
+// (262,144 tokens for qwen3:4b-instruct-2507), which failed to load on the MSI (32 GiB request).
+export const defaultFallbackContext = 8192;
+
 // Used only when GET /api/ui-config is unavailable. Kept equal to the "models" section of
 // config/default.json; test/model-routing.test.mjs fails if they drift.
 export const fallbackModelSettings = Object.freeze({
@@ -20,6 +25,7 @@ export const fallbackModelSettings = Object.freeze({
     'orca-qwen27b-128k:latest': 'Orca Qwen 27B · 128K',
     'hf.co/hauhaucs/qwen3.5-9b-uncensored-hauhaucs-aggressive:q4_k_m': 'Qwen 9B Uncensored (local)',
   }),
+  fallbackContext: defaultFallbackContext,
 });
 
 export const sameModel = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
@@ -32,11 +38,41 @@ export const isChatModel = (name) => typeof name === 'string' && name.length > 0
 export function normalizeModelSettings(models) {
   if (!models || typeof models.default !== 'string' || !Array.isArray(models.preferred) ||
       !models.labels || typeof models.labels !== 'object' || Array.isArray(models.labels)) return null;
+  const fallbackContext = Number.isSafeInteger(models.fallbackContext) && models.fallbackContext > 0
+    ? models.fallbackContext : defaultFallbackContext;
   return {
     default: models.default,
     preferred: models.preferred.filter((x) => typeof x === 'string'),
     labels: Object.fromEntries(Object.entries(models.labels).filter(([, v]) => typeof v === 'string')),
+    fallbackContext,
   };
+}
+
+// Decides the context window for a run.
+//   choice          value of the Context select: 'default' or a token count as a string/number
+//   defaultContext  num_ctx from the model's /api/show parameters; null when the model sets none;
+//                   undefined when /api/show has not answered (nothing is sent then, as before)
+//   maxContext      the model's trained context length from /api/show model_info, or null
+//   fallbackContext models.fallbackContext
+// Returns { numCtx, budget, source }:
+//   numCtx  value to send as options.num_ctx, or undefined to send nothing
+//   budget  token budget the engine checks sources against, or undefined when unknown
+//   source  'operator' (explicit choice), 'model' (Modelfile num_ctx, nothing sent),
+//           'fallback' (model sets no num_ctx, fallbackContext sent), 'unknown' (no model
+//           details yet, nothing sent) or 'none'
+export function resolveContext({ choice, defaultContext, maxContext, fallbackContext = defaultFallbackContext } = {}) {
+  const positive = (x) => Number.isSafeInteger(x) && x > 0;
+  if (choice !== 'default' && choice !== undefined && choice !== null && choice !== '') {
+    const n = Number(choice);
+    if (positive(n)) return { numCtx: n, budget: n, source: 'operator' };
+  }
+  if (positive(defaultContext)) return { numCtx: undefined, budget: defaultContext, source: 'model' };
+  if (defaultContext === undefined) return { numCtx: undefined, budget: undefined, source: 'unknown' };
+  if (positive(fallbackContext)) {
+    const n = positive(maxContext) ? Math.min(fallbackContext, maxContext) : fallbackContext;
+    return { numCtx: n, budget: n, source: 'fallback' };
+  }
+  return { numCtx: undefined, budget: undefined, source: 'none' };
 }
 
 export function labelFor(settings, name) {

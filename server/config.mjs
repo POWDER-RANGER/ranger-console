@@ -81,6 +81,8 @@ export function validateConfig(c, { checkFiles = true, exists = existsSync } = {
   need(typeof c.models?.default === 'string' && c.models.default.length > 0, 'models.default must name a model.');
   need(Array.isArray(c.models?.preferred) && c.models.preferred.every(x => typeof x === 'string'), 'models.preferred must be a string array.');
   need(isObject(c.models?.labels) && Object.values(c.models.labels).every(x => typeof x === 'string'), 'models.labels must map names to strings.');
+  need(Number.isSafeInteger(c.models?.fallbackContext) && c.models.fallbackContext >= 512 && c.models.fallbackContext <= 1048576,
+    'models.fallbackContext must be an integer from 512 to 1048576.');
   need(Array.isArray(c.browser?.edgeCandidates), 'browser.edgeCandidates must be an array.');
   need(uuid.test(c.vm?.id || ''), 'vm.id must be a VirtualBox UUID.');
   need(typeof c.vm?.name === 'string' && c.vm.name.length > 0, 'vm.name is required.');
